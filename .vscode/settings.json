@@ -1,0 +1,15 @@
+{
+  // Live Preview: öffnet direkt die Präsentation
+  "livePreview.defaultPreviewPath": "/index.html",
+  "livePreview.openPreviewTarget": "Embedded Preview",
+  "livePreview.autoRefreshPreview": "On Changes to Saved Files",
+
+  // Grosse Bilder und Videos nicht durchsuchen
+  "search.exclude": { "links/**": true },
+  "files.watcherExclude": { "links/**": true },
+
+  "files.encoding": "utf8",
+  "files.eol": "\n",
+  "editor.tabSize": 2,
+  "git.autofetch": true
+}
