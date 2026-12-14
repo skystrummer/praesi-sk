@@ -1,16 +1,31 @@
 /* =========================================================
    BEARBEITUNGSANSICHT
    ---------------------------------------------------------
-   Menü: Maus an den linken Bildschirmrand → Menü fährt heraus.
-   Taste "E" wechselt ebenfalls zwischen Präsentation und Bearbeitung.
+   Präsentation: Maus an den linken Rand → Menü fährt heraus.
+   Bearbeitung:  Menü bleibt eingeblendet, die Webseite wird schmaler
+                 und steht rechts daneben.
+   Taste "E" wechselt zwischen Präsentation und Bearbeitung.
    Alles hier gilt nur, wenn <html> die Klasse "bearbeiten" hat
    (ausser dem Menü selbst).
+   Bearbeitungs-Elemente sind grau, damit sie sich klar von der
+   schwarz-weissen Webseite abheben.
    ========================================================= */
 
 :root {
-  --spalten: 5;       /* Rasterspalten über die Präsentationsbreite (im Menü änderbar) */
-  --zeilen: 5;        /* Rasterzeilen pro Bildschirmhöhe (im Menü änderbar) */
-  --akzent: #2fb7ff;  /* Farbe für Raster, Rahmen und Auswahl */
+  /* Raster in Design-Pixeln – wird von bearbeiten.js aus dem Menü gesetzt */
+  --raster-rand: 200;      /* Rand links und rechts */
+  --raster-spalte: 200;    /* Spaltenbreite */
+  --raster-abstand: 20;    /* Abstand zwischen den Spalten */
+  --raster-zeile: 154.29;  /* Zeilenhöhe (1080 / Zeilenzahl) */
+
+  --menu-breite: 260px;    /* Breite der Seitenleiste */
+  --akzent: #2fb7ff;       /* Raster, Rahmen und Auswahl (blau) */
+  --einrasten: #ff9f1c;    /* Einrastpunkte der Präsentation (orange) */
+  --einrasten-2: #ff5fa2;  /* jedes zweite Rechteck (pink) */
+  --seitenende: #7ee081;   /* Seitenende und Linie "Platz einfügen" (grün) */
+  --grau-menu: #5a5a5a;    /* Menü-Hintergrund */
+  --grau-feld: #474747;    /* Eingabefelder und Knöpfe */
+  --grau-linie: #7a7a7a;   /* Rahmen im Menü */
 }
 
 /* ---------- Auslöser am linken Rand + Menü ---------- */
@@ -27,19 +42,21 @@
   z-index: 1001;
   left: 0; top: 0;
   box-sizing: border-box;
-  width: 260px;
+  width: var(--menu-breite);
   height: 100vh;
   overflow-y: auto;
   padding: 20px 18px;
-  background: rgba(20, 20, 20, 0.96);
-  border-right: 1px solid #333;
-  color: #ddd;
+  background: var(--grau-menu);
+  border-right: 1px solid var(--grau-linie);
+  box-shadow: 4px 0 16px rgba(0, 0, 0, 0.5);
+  color: #eee;
   font: 13px/1.4 Arial, Helvetica, sans-serif;
   text-align: left;                      /* linksbündig */
   transform: translateX(-100%);
   transition: transform 0.2s ease;
 }
-.editor-menu.offen { transform: translateX(0); }
+.editor-menu.offen,
+html.bearbeiten .editor-menu { transform: translateX(0); box-shadow: none; }   /* in der Bearbeitung immer da */
 
 /* Im Menü den Mauszeiger nie ausblenden */
 html.maus-weg .editor-menu,
@@ -51,13 +68,25 @@ html.maus-weg .editor-menu * { cursor: auto !important; }
   color: #fff;
   letter-spacing: 0.03em;
 }
+/* Einklappbare Gruppen (Klick auf den Titel) */
+.editor-menu details { margin-top: 14px; border-top: 1px solid var(--grau-linie); }
+.editor-menu summary {
+  padding: 8px 0 4px;
+  cursor: pointer;
+  list-style: none;
+  user-select: none;
+}
+.editor-menu summary::-webkit-details-marker { display: none; }
+.editor-menu summary::before { content: "▸ "; display: inline-block; width: 1.2em; }
+.editor-menu details[open] > summary::before { content: "▾ "; }
+.editor-menu summary h3 { display: inline; }
 .editor-menu h3 {
-  margin: 20px 0 8px;
+  margin: 0;
   font-size: 11px;
   font-weight: normal;
   text-transform: uppercase;
   letter-spacing: 0.08em;
-  color: #888;
+  color: #d0d0d0;
 }
 .editor-menu label {
   display: flex;
@@ -70,9 +99,9 @@ html.maus-weg .editor-menu * { cursor: auto !important; }
 .editor-menu input[type="number"] {
   width: 70px;
   padding: 3px 5px;
-  background: #111;
+  background: var(--grau-feld);
   color: #fff;
-  border: 1px solid #444;
+  border: 1px solid var(--grau-linie);
   border-radius: 3px;
   font: inherit;
 }
@@ -81,22 +110,22 @@ html.maus-weg .editor-menu * { cursor: auto !important; }
   width: 100%;
   margin: 6px 0;
   padding: 7px 10px;
-  background: #2a2a2a;
+  background: var(--grau-feld);
   color: #eee;
-  border: 1px solid #444;
+  border: 1px solid var(--grau-linie);
   border-radius: 3px;
   font: inherit;
   text-align: left;
   cursor: pointer;
 }
-.editor-menu button:hover:not(:disabled) { background: #383838; }
+.editor-menu button:hover:not(:disabled) { background: #686868; }
 .editor-menu button:disabled { opacity: 0.4; cursor: default; }
 .editor-menu button.gefahr:hover:not(:disabled) { background: #6b2020; border-color: #a33; }
 
 /* Umschalter Präsentation / Bearbeitung */
 .editor-modus {
   display: flex;
-  border: 1px solid #444;
+  border: 1px solid var(--grau-linie);
   border-radius: 3px;
   overflow: hidden;
 }
@@ -109,33 +138,207 @@ html.maus-weg .editor-menu * { cursor: auto !important; }
 }
 .editor-modus button.aktiv { background: var(--akzent); color: #000; }
 
-.editor-hinweis { color: #888; font-size: 12px; }
+/* Knopfreihen (Textausrichtung, Farben) */
+.editor-reihe { display: flex; gap: 4px; margin: 6px 0; }
+.editor-reihe button { flex: 1; margin: 0; padding: 5px 0; text-align: center; }
+.editor-reihe button.aktiv { background: var(--akzent); color: #000; }
+.editor-farbe { height: 24px; }
+.editor-farbe span {
+  display: inline-block;
+  width: 12px; height: 12px;
+  border-radius: 50%;
+  vertical-align: middle;
+  border: 1px solid #222;
+}
+
+.editor-hinweis { color: #d0d0d0; font-size: 12px; }
 
 /* Nur in der Bearbeitung sichtbare Menüteile */
 html:not(.bearbeiten) .editor-nur-bearbeiten { display: none; }
 
 
-/* ---------- Raster ---------- */
+/* ---------- Webseite in der Bearbeitung: schmaler, rechts vom Menü ----------
+   --basis (1 Design-Pixel) wird aus der restlichen Breite berechnet */
+html.bearbeiten {
+  --basis: calc((100vw - var(--menu-breite)) / 1920);
+  --rand:  calc((100vw - var(--menu-breite) - 1920 * var(--u)) / 2);
+}
+html.bearbeiten .leinwand {
+  margin-left: var(--menu-breite);
+  width: calc(100vw - var(--menu-breite));
+}
+
+
+/* ---------- Raster ----------
+   Spalten und Zeilen nur im Satzspiegel (zwischen den Rändern).
+   Spalten leicht gefüllt, Spaltenabstände leer. */
 .editor-raster {
   display: none;
   position: absolute;
-  z-index: 50;
-  top: 0;
-  left: var(--rand);
-  width: calc(1920 * var(--u));
-  height: 100%;
-  box-sizing: border-box;
-  border-right: 1px solid var(--akzent);
+  z-index: 900;                  /* über allen Bildern und Texten */
+  top: 0; bottom: 0;
+  left:  calc(var(--rand) + var(--raster-rand) * var(--u));
+  width: calc((1920 - 2 * var(--raster-rand)) * var(--u));
   pointer-events: none;
   opacity: 0.45;
+}
+.editor-spalten {
+  --w: calc(var(--raster-spalte) * var(--u));   /* Spaltenbreite auf dem Bildschirm */
+  position: absolute;
+  inset: 0;
+  border-right: 1px solid var(--akzent);
   background-image:
-    linear-gradient(to right,  var(--akzent) 1px, transparent 1px),
+    linear-gradient(to right,
+      var(--akzent) 0 1px,
+      rgba(47, 183, 255, 0.15) 1px calc(var(--w) - 1px),
+      var(--akzent) calc(var(--w) - 1px) var(--w),
+      transparent var(--w)),
     linear-gradient(to bottom, var(--akzent) 1px, transparent 1px);
   background-size:
-    calc(1920 * var(--u) / var(--spalten)) 100%,
-    100% calc(100vh / var(--zeilen));
+    calc((var(--raster-spalte) + var(--raster-abstand)) * var(--u)) 100%,
+    100% calc(var(--raster-zeile) * var(--u));
 }
 html.bearbeiten.raster-an .editor-raster { display: block; }
+
+
+/* ---------- Einrastpunkte der Präsentation ----------
+   Pro Bild/Video ein Rechteck in Bildschirmgrösse (1920 × 1080),
+   so wie es beim Einrasten in der Präsentation zu sehen ist.
+   Abwechselnd orange / pink und versetzt eingerückt, damit man
+   ineinandergreifende Rechtecke auseinanderhält. Nummer oben und unten. */
+.editor-stationen {
+  display: none;
+  position: absolute;
+  z-index: 899;
+  inset: 0;
+  pointer-events: none;
+}
+html.bearbeiten.stationen-an .editor-stationen { display: block; }
+.editor-station {
+  --farbe: var(--einrasten);
+  --einzug: 4px;
+  position: absolute;
+  box-sizing: border-box;
+  left: calc(var(--rand) + var(--einzug));
+  top: calc(var(--y) * var(--u));
+  width: calc(1920 * var(--u) - 2 * var(--einzug));
+  height: calc(1080 * var(--u));
+  border: 1px dashed var(--farbe);
+  opacity: 0.6;
+}
+.editor-station.gerade { --farbe: var(--einrasten-2); --einzug: 14px; }
+.editor-station b,
+.editor-station::after {
+  position: absolute;
+  left: calc(80 * var(--u));
+  padding: 1px 6px;
+  background: var(--farbe);
+  color: #000;
+  font: bold 11px/1.4 Arial, sans-serif;
+}
+.editor-station b { top: 3px; }
+.editor-station::after { content: attr(data-nr) " ▲"; bottom: 3px; }   /* untere Kante */
+.editor-station.gerade b,
+.editor-station.gerade::after { left: calc(130 * var(--u)); }
+.editor-station.aktiv {            /* gehört zum ausgewählten Bild */
+  z-index: 1;
+  border: 2px solid var(--farbe);
+  opacity: 1;
+}
+html.stationen-nur-auswahl .editor-station:not(.aktiv) { display: none; }
+
+
+/* ---------- Rechtsklick-Menü ---------- */
+.editor-kontext {
+  position: fixed;
+  z-index: 1100;
+  min-width: 210px;
+  padding: 4px 0;
+  background: var(--grau-menu);
+  border: 1px solid var(--grau-linie);
+  border-radius: 4px;
+  box-shadow: 0 6px 20px rgba(0, 0, 0, 0.6);
+  color: #eee;
+  font: 13px/1.4 Arial, Helvetica, sans-serif;
+}
+.editor-kontext[hidden] { display: none; }
+.editor-kontext p {
+  margin: 4px 12px 2px;
+  font-size: 11px;
+  text-transform: uppercase;
+  letter-spacing: 0.08em;
+  color: #d0d0d0;
+}
+.editor-kontext button {
+  display: flex;
+  justify-content: space-between;
+  gap: 16px;
+  width: 100%;
+  padding: 5px 12px;
+  background: none;
+  border: none;
+  color: inherit;
+  font: inherit;
+  text-align: left;
+  cursor: pointer;
+}
+.editor-kontext button:hover:not(:disabled) { background: var(--akzent); color: #000; }
+.editor-kontext button:disabled { opacity: 0.4; cursor: default; }
+.editor-kontext kbd { font: inherit; opacity: 0.7; }
+.editor-kontext hr { margin: 4px 0; border: none; border-top: 1px solid var(--grau-linie); }
+
+/* ---------- Anfasser zum Skalieren (Ecken des ausgewählten Elements) ---------- */
+.editor-griffe {
+  position: absolute;
+  z-index: 950;
+  pointer-events: none;          /* nur die Ecken selbst sind anfassbar */
+}
+.editor-griffe[hidden] { display: none; }
+.editor-griff {
+  position: absolute;
+  width: 10px; height: 10px;
+  margin: -6px 0 0 -6px;          /* Ecke mittig auf der Kante */
+  background: #fff;
+  border: 1px solid var(--akzent);
+  pointer-events: auto;
+}
+.editor-griff[data-ecke="nw"] { left: 0;    top: 0; }
+.editor-griff[data-ecke="ne"] { left: 100%; top: 0; }
+.editor-griff[data-ecke="sw"] { left: 0;    top: 100%; }
+.editor-griff[data-ecke="se"] { left: 100%; top: 100%; }
+html.bearbeiten .editor-griffe .editor-griff[data-ecke="nw"],
+html.bearbeiten .editor-griffe .editor-griff[data-ecke="se"] { cursor: nwse-resize !important; }
+html.bearbeiten .editor-griffe .editor-griff[data-ecke="ne"],
+html.bearbeiten .editor-griffe .editor-griff[data-ecke="sw"] { cursor: nesw-resize !important; }
+
+
+/* ---------- Seite: Seitenende und Linie für "Platz einfügen" ---------- */
+html.bearbeiten .leinwand::after {
+  content: "Seitenende";
+  position: absolute;
+  z-index: 950;
+  left: 0; right: 0; bottom: 0;
+  padding: 0 calc(var(--rand) + 60 * var(--u)) 2px 0;
+  border-bottom: 3px solid var(--seitenende);
+  color: var(--seitenende);
+  font: bold 11px/1.4 Arial, sans-serif;
+  text-align: right;
+  pointer-events: none;
+}
+.editor-platzlinie {
+  position: absolute;
+  z-index: 950;
+  left: 0; right: 0;
+  top: calc(var(--y) * var(--u));
+  border-top: 2px dashed var(--seitenende);
+  pointer-events: none;
+}
+.editor-platzlinie[hidden] { display: none; }
+.editor-kontext [data-teil][hidden] { display: none; }
+
+
+/* Während des Ziehens: Element wird nur verschoben dargestellt (flüssiger) */
+html.bearbeiten .editor-zieht { will-change: translate; }
 
 
 /* ---------- Bearbeitungsansicht ---------- */
@@ -165,6 +368,11 @@ html.bearbeiten .video-rahmen:hover { outline: 1px solid rgba(47, 183, 255, 0.6)
 /* Ausgewähltes Element */
 html.bearbeiten .editor-auswahl {
   outline: 2px solid var(--akzent) !important;
+  outline-offset: 2px;
+}
+/* Bildunterschrift / Nordpfeil, die mit dem ausgewählten Bild mitwandern */
+html.bearbeiten .editor-anhang {
+  outline: 1px solid var(--akzent) !important;
   outline-offset: 2px;
 }
 

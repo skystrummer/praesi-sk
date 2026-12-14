@@ -1,9 +1,8 @@
 <!DOCTYPE html>
-<html lang="de">
-<head>
+<html lang="de"><head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>akt II – hs 26</title>
+<title>akt III – hs 26</title>
 
 <style>
 /* =========================================================
@@ -51,11 +50,12 @@ body {
   line-height: calc(24 * var(--u));
 }
 
-/* Die "Leinwand" – so hoch wie die Präsentation (endet beim letzten Bild) */
+/* Die "Leinwand" – so hoch wie die Präsentation (endet beim letzten Bild).
+   Höhe in Design-Pixeln: --hoehe am div.leinwand (ohne Angabe 14600) */
 .leinwand {
   position: relative;
   width: 100vw;
-  height: calc(14600 * var(--u));
+  height: calc(var(--hoehe, 14600) * var(--u));
   overflow: clip;   /* abschneiden, aber KEIN eigener Scrollbereich (sonst geht das Einrasten nicht) */
 }
 
@@ -75,26 +75,30 @@ body {
   scroll-snap-stop: always;   /* immer nur ein Bild weiter */
 }
 
+/* EBENEN: Bilder und Videos 1 … 499 (Bild 1, "oben" 2, angeordnete Bilder eigene Zahl),
+   Texte, Beschriftungen und Nordpfeile 500 (immer darüber), Namensleiste 600 */
+.bild { z-index: 1; }
 /* Bilder, die über einem anderen Bild liegen sollen */
 .oben { z-index: 2; }
 
 /* TEXTE (rasten nicht ein) */
 .text {
-  z-index: 3;
+  z-index: 500;
   width: calc(var(--b) * var(--u));
   white-space: nowrap;   /* Zeilenumbrüche wie in InDesign, mit <br> */
 }
+.text.umbruch { white-space: normal; }   /* automatischer Zeilenumbruch am Rahmenende */
 .rechts { text-align: right; }
 .mitte  { text-align: center; }
 
 /* Raumbezeichnungen im Grundriss */
-.label { z-index: 3; }
+.label { z-index: 500; }
 
 /* Senkrechte Bildunterschriften am rechten Rand (von unten nach oben lesbar).
    Bleiben beim Zoomen am Rand und gleich gross; --y = Unterkante (bündig mit dem Bild) */
 .beschriftung {
   position: absolute;
-  z-index: 3;                       /* immer über Bildern und Videos */
+  z-index: 500;                     /* immer über Bildern und Videos */
   left: calc(1881 * var(--basis));
   top:  calc(var(--y) * var(--u));
   transform: translateY(-100%) rotate(180deg);
@@ -107,7 +111,7 @@ body {
 /* Nordpfeil neben den Grundrissen – bleibt wie die Bildunterschriften am rechten Rand */
 .nordpfeil {
   position: absolute;
-  z-index: 3;
+  z-index: 500;
   left:  calc(var(--x) * var(--basis));
   top:   calc(var(--y) * var(--u));
   width: calc(17 * var(--basis));
@@ -121,7 +125,7 @@ body {
    Jeder Name hat eine feste Position (--ny, wie im PDF) – unabhängig von der Textlänge. */
 .namen {
   position: absolute;
-  z-index: 10;
+  z-index: 600;
   top: 0;
   left: calc(19 * var(--basis));
   font-size: calc(16 * var(--basis));     /* bleibt beim Zoomen gleich gross */
@@ -209,30 +213,30 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
 
 
 
-<div class="leinwand">
+<div class="leinwand" style="--hoehe: 15619;">
 
   <!-- Namensleiste links (wird per Script die ganze Seite hinunter wiederholt) -->
   <div class="namen" id="namen"></div>
 
 
   <!-- ================= 1  GRAZ – REFERENZ ================= -->
-  <img class="bild" src="links/Graz_Foto_1.jpg" style="--x:200; --y:36; --b:685">
-  <div class="beschriftung" style="--x:1881; --y:1075">volker giencke - gewächshäuser botanischer garten, graz</div>
+  <img class="bild" src="links/Graz_Foto_1.jpg" style="--x: 200; --y: 107; --b: 640;">
+  <div class="beschriftung" style="--x: 1881; --y: 1073;">volker giencke - gewächshäuser botanischer garten, graz</div>
 
   <div class="text rechts" style="--x:1224; --y:847; --b:500">
     Eine parabelförmige Tragstruktur aus Stahlrohren<br>
     macht den Botanischen Garten in Graz einzigartig und<br>
-    geben ihm seine technisierte Ästhetik. Schwebende<br>
+    gibt ihm seine technisierte Ästhetik. Schwebende<br>
     Wege führen durch den Garten und Räume sind durch<br>
     transluzente Folien voneinander getrennt.
   </div>
 
-  <img class="bild oben" src="links/10BotanischerGarten.jpg" style="--x:815; --y:1002; --b:905">
+  <img class="bild oben" src="links/10BotanischerGarten.jpg" style="--x: 781; --y: 979; --b: 939;">
 
   <div class="text" style="--x:202; --y:1459; --b:500">
     An den Schnittstellen zweier Hallen entstehen<br>
     unerwartete Momente. Gespannte Tücher verbinden<br>
-    die Innenräume wo die Parabelbögen es nicht tun können.
+    die Innenräume, wo die Parabelbögen es nicht tun können.
   </div>
 
   <img class="bild oben" src="links/Graz_Foto_2.jpg" style="--x:200; --y:1557; --b:718">
@@ -249,15 +253,15 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
 
 
   <!-- ================= 2  KONZEPT ================= -->
-  <img class="bild" src="links/SCAN-Collage.png" style="--x:91; --y:3154; --b:1738">
-  <div class="beschriftung" style="--x:1881; --y:4158">konzeptdarstellung collage</div>
+  <img class="bild" src="links/SCAN-Collage.png" style="--x: 91; --y: 3159; --b: 1738;">
+  <div class="beschriftung" style="--x: 1881; --y: 4163;">konzeptdarstellung collage</div>
 
 
   <!-- ================= 3  STÄDTEBAU ================= -->
   <div class="text rechts" style="--x:1224; --y:4399; --b:500">
     Auf dem Bauplatz sollen laute sowie leise Aktivitäten ihren<br>
     Platz finden. Leider schliessen sich diese Dinge<br>
-    aber gegenseitig diametral aus. Aus diesem Grund werden sie<br>
+    gegenseitig diametral aus. Aus diesem Grund werden sie<br>
     im Städtebau voneinander getrennt. Zusätzlich werden Bezüge<br>
     zu den benachbarten Quartieren hergestellt.
   </div>
@@ -287,8 +291,8 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
 
   <div class="text" style="--x:202; --y:7327; --b:720">
     Für die beiden Hauptnutzungen hat das Gebäude zwei separate Eingänge.<br>
-    Die Garderoben sowie Technik und Betriebsräume befinden sich in der am meisten zum<br>
-    Platz zugewandten Halle. Die Nordosthalle bringt einen Sprungturm, Lehrschwimmbecken<br>
+    Die Garderoben sowie Technik und Betriebsräume befinden sich in der dem Platz am<br>
+    stärksten zugewandten Halle. Die Nordosthalle bringt einen Sprungturm, Lehrschwimmbecken<br>
     sowie ein von aussen zugängliches „Badi-Beizli“ unter. Das Sportbecken durchsticht beide<br>
     Hallen und spannt eine Membran über sich auf. Die West-Ost-Halle eignet sich für<br>
     Spassschwimmer*innen und Kinder. Ihre Platzfassade wird mit einem Bistro bespielt. Der<br>
@@ -299,11 +303,11 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
   <!-- ================= 4  GRUNDRISS EG ================= -->
   <!-- data-gruppe="grundriss": EG und OG werden gemeinsam angehalten und gespult -->
   <div class="video-rahmen" data-gruppe="grundriss" style="--x:38; --y:7580; --b:1882">
-    <video id="video-eg" src="links/Personenfluss_EG.mp4" loop muted playsinline preload="auto"></video>
+    <video id="video-eg" src="links/Personenfluss_EG.mp4" loop="" muted="" playsinline="" preload="auto"></video>
     <input class="regler" type="range" min="0" max="1000" value="0">
   </div>
   <div class="beschriftung" style="--x:1881; --y:8623">grundriss eg mit wegleitung</div>
-  <svg class="nordpfeil" style="--x:1885; --y:8379" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><line x1="10" y1="10" x2="18.3" y2="11.9"/></svg>
+  <svg class="nordpfeil" style="--x:1885; --y:8379" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"></circle><line x1="10" y1="10" x2="18.3" y2="11.9"></line></svg>
 
   <div class="text mitte" style="--x:785; --y:8455; --b:400">
     Der Botanische Garten sowie das Bistro und die<br>
@@ -318,22 +322,22 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
 
   <!-- ================= 5  GRUNDRISS OG ================= -->
   <div class="video-rahmen" data-gruppe="grundriss" style="--x:38; --y:8752; --b:1882">
-    <video id="video-og" src="links/Personenfluss_OG.mp4" loop muted playsinline preload="auto"></video>
+    <video id="video-og" src="links/Personenfluss_OG.mp4" loop="" muted="" playsinline="" preload="auto"></video>
     <input class="regler" type="range" min="0" max="1000" value="0">
   </div>
   <div class="beschriftung" style="--x:1881; --y:9798">grundriss og mit wegleitung</div>
-  <svg class="nordpfeil" style="--x:1885; --y:9553" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"/><line x1="10" y1="10" x2="18.3" y2="11.9"/></svg>
+  <svg class="nordpfeil" style="--x:1885; --y:9553" viewBox="0 0 20 20"><circle cx="10" cy="10" r="8.5"></circle><line x1="10" y1="10" x2="18.3" y2="11.9"></line></svg>
 
 
   <!-- ================= 6  SCHNITT ================= -->
   <div class="text mitte" style="--x:363; --y:10054; --b:1200">
     Der Wasserkreislauf bildet eine Symbiose zwischen Botanischem Garten und Schwimmbad. <span class="rot">Abgebadetes Wasser</span> wird zur Bewässerung des<br>
-    Gartens verwendet, welcher es durch Trocken- und Nassfilter spült und schliesslich wird es als <span class="blau">gereinigtes Wasser</span> wieder zurück in das Becken gebracht.
+    Gartens verwendet, welcher es durch Trocken- und Nassfilter spült. Schliesslich wird es als <span class="blau">gereinigtes Wasser</span> wieder zurück in das Becken gebracht.
   </div>
 
   <!-- Schnitt-Video: Ausschnitt ohne Archicad-Vermerk oben und roten Strich unten -->
   <div class="video-rahmen ausschnitt" style="--x:200; --y:10153; --b:1520; --h:294">
-    <video src="links/Wasserkreislauf_Schnitt.mp4" style="--vx:-12; --vy:-303; --vb:1589" loop muted playsinline></video>
+    <video src="links/Wasserkreislauf_Schnitt.mp4" style="--vx:-12; --vy:-303; --vb:1589" loop="" muted="" playsinline=""></video>
     <input class="regler" type="range" min="0" max="1000" value="0">
   </div>
   <div class="beschriftung" style="--x:1881; --y:10447">schnitt mit wasserkreislauf</div>
@@ -345,7 +349,7 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
 
   <div class="text" style="--x:1236; --y:10685; --b:480">
     Die runden Öffnungen der Verschattungsvorrichtungen<br>
-    lassen auch bei geschlossenem Zustand noch ein bisschen<br>
+    lassen auch im geschlossenen Zustand noch ein bisschen<br>
     Licht hinein.
   </div>
 
@@ -353,15 +357,15 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
     Je höher der Glasanteil eines Schwimmbades ist, desto<br>
     mehr <span class="knallrot">Heizenergie</span> benötigt es, da es weniger gedämmt<br>
     werden kann. Die hohen U-Werte der Glasflächen ziehen<br>
-    zusätzlich mit sich, dass sich an der Glasinnenseite<br>
-    schneller Tauwasser bildet. Jedoch erzielt es mehr<br>
+    zusätzlich nach sich, dass sich an der Glasinnenseite<br>
+    schneller Tauwasser bildet. Jedoch erzielt es höhere<br>
     solare Erträge, welche den zusätzlichen<br>
     Heizenergiebedarf übers Jahr decken könnten.
   </div>
 
   <!-- Video in Dauerschleife -->
   <div class="video-rahmen ausschnitt" style="--x:205; --y:11189; --b:855; --h:408">
-    <video src="links/heating-overshoot.mp4" style="--vx:-82; --vy:-82; --vb:1018" loop muted playsinline></video>
+    <video src="links/heating-overshoot.mp4" style="--vx:-82; --vy:-82; --vb:1018" loop="" muted="" playsinline=""></video>
     <input class="regler" type="range" min="0" max="1000" value="0">
   </div>
   <div class="beschriftung" style="--x:1881; --y:11556">schema auswirkungen glashaus</div>
@@ -369,18 +373,21 @@ html.maus-weg, html.maus-weg * { cursor: none !important; }
   <img class="bild" src="links/Haustechnik.png" style="--x:979; --y:11437; --b:746">
   <div class="beschriftung" style="--x:1881; --y:12487">skizze haustechnische anlagen</div>
 
-  <div class="text" style="--x:202; --y:12271; --b:560">
+  <div class="text" style="--x: 280; --y: 12093; --b: 560;">
     Die Stahlrohre sind Tragstruktur und Haustechnik zugleich, das innere<br>
     Rohr führt die <span class="blau">Wasserleitungen</span> und das äussere die <span class="rot">Lüftung</span>. Die<br>
     Lüftungsauslässe müssen möglichst nah an den Glasflächen platziert<br>
     sein, um Tauwasserbildung zu vermeiden.
   </div>
 
-  <img class="bild" src="links/Aussenraumbild_klein.png" style="--x:624; --y:12406; --b:672">
-  <div class="beschriftung" style="--x:1881; --y:13412">modellbild aussen</div>
+  <img class="bild" src="links/Aussenraumbild_klein.png" style="--x: 624; --y: 13423; --b: 672;">
+  <div class="beschriftung" style="--x: 1881; --y: 14429;">modellbild aussen</div>
 
-  <img class="bild" src="links/Innenraumbild_klein.png" style="--x:624; --y:13486; --b:672">
-  <div class="beschriftung" style="--x:1881; --y:14492">modellbild innen</div>
+  <img class="bild" src="links/Innenraumbild_klein.png" style="--x: 624; --y: 14575; --b: 672;">
+  <div class="beschriftung" style="--x: 1881; --y: 15581;">modellbild innen</div>
+
+  <img class="bild" src="links/pool_Model_002.jpg" style="--x: 286; --y: 12343; --b: 774; z-index: 2;">
+  <div class="text umbruch rechts" style="--x: 1296; --y: 13224; --b: 420;">In der Eingangssituation wir der Raum kleiner und enger zum auf der rechten Seite liegenden Eingang hin. </div>
 
 </div>
 
@@ -394,7 +401,7 @@ const namen = [
   ['ndey iris sillah',       100],
   ['lukas melchior zimmer',  331],
   ['julia eberwein',         626],
-  ['akt II',                 856],
+  ['akt III',                856],
   ['hs 26',                 1015],
 ];
 const leiste = document.getElementById('namen');
@@ -411,8 +418,12 @@ for (let i = 0; i < 40; i++) {          // oft genug wiederholen (überzähliges
    1) TASTATUR: Pfeiltasten, Bild auf/ab, Leertaste, Pos1/Ende
       springen von Bild zu Bild (funktioniert auch mit Presenter)
    --------------------------------------------------------- */
-const stationen = [...document.querySelectorAll('.bild, .video-rahmen')]
-  .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+// Alle Bilder und Videos von oben nach unten – jedes Mal neu gesucht,
+// damit verschobene, neue oder gelöschte Bilder sofort stimmen
+function stationen() {
+  return [...document.querySelectorAll('.bild, .video-rahmen')]
+    .sort((a, b) => a.getBoundingClientRect().top - b.getBoundingClientRect().top);
+}
 
 function mitteVon(el) {
   const r = el.getBoundingClientRect();
@@ -431,22 +442,24 @@ let zielIndex = 0;      // Bild, zu dem gerade gescrollt wird
 let letzterSprung = 0;
 
 // Welches Bild steht gerade am nächsten zur Bildschirmmitte?
-function aktuellerIndex() {
+function aktuellerIndex(liste) {
   // Während noch zu einem Ziel gescrollt wird, von diesem Ziel aus weiterzählen
   if (Date.now() - letzterSprung < 800) return zielIndex;
   const jetzt = window.scrollY + window.innerHeight / 2;
   let best = 0;
-  stationen.forEach((el, i) => {
-    if (Math.abs(mitteVon(el) - jetzt) < Math.abs(mitteVon(stationen[best]) - jetzt)) best = i;
+  liste.forEach((el, i) => {
+    if (Math.abs(mitteVon(el) - jetzt) < Math.abs(mitteVon(liste[best]) - jetzt)) best = i;
   });
   return best;
 }
 
 // Um "anzahl" Bilder weiter (+) oder zurück (−)
 function schritt(anzahl) {
-  zielIndex = Math.max(0, Math.min(stationen.length - 1, aktuellerIndex() + anzahl));
+  const liste = stationen();
+  if (!liste.length) return;
+  zielIndex = Math.max(0, Math.min(liste.length - 1, aktuellerIndex(liste) + anzahl));
   letzterSprung = Date.now();
-  geheZu(stationen[zielIndex]);
+  geheZu(liste[zielIndex]);
 }
 
 /* ---------------------------------------------------------
@@ -611,6 +624,7 @@ const eg = document.getElementById('video-eg');
 const og = document.getElementById('video-og');
 
 setInterval(() => {
+  if (document.documentElement.classList.contains('bearbeiten')) return;   // in der Bearbeitung ruhen die Videos (weniger Last)
   document.querySelectorAll('.video-rahmen:not(.pausiert) video').forEach(v => {
     if (v.paused && v.readyState >= 2) v.play();
   });
@@ -621,5 +635,7 @@ setInterval(() => {
 </script>
 <script src="bearbeiten.js"></script>
 
-</body>
-</html>
+
+
+
+</body></html>
